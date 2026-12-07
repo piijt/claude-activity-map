@@ -21,3 +21,11 @@ python3 -m http.server
 ```
 
 Add `?sample` to the URL to try it with made-up data.
+
+## On your GitHub profile
+
+```sh
+python3 tools/profile_card.py ~/.claude/history.jsonl claude-activity.svg
+```
+
+That writes an animated card of the last six months for your profile README. Run it on a schedule to keep it fresh.
