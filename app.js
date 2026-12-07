@@ -152,10 +152,8 @@ function showOs(os) {
   document.body.dataset.os = os;
   $('history-path').textContent = historyHelp[os].path;
   $('history-tip').textContent = `${historyHelp[os].tip} Bare commands such as /clear are left out.`;
-  for (const b of document.querySelectorAll('.os button')) b.setAttribute('aria-pressed', String(b.dataset.os === os));
 }
 
-for (const b of document.querySelectorAll('.os button')) b.addEventListener('click', () => showOs(b.dataset.os));
 $('copy-path').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText($('history-path').textContent);

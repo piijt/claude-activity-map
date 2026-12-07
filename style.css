@@ -57,14 +57,9 @@ svg text { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nu
 .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .how article { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
 .how p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
-.how-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.how-head h3 { margin: 0; }
-.os { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; }
-.os button { font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 2px 10px; cursor: pointer; }
-.os button[aria-pressed="true"] { background: var(--btn); color: var(--fg); }
-.os button:focus-visible, .copy button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .copy { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 6px 6px 6px 10px; background: var(--btn); border: 1px solid var(--line); border-radius: 8px; }
 .copy code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; }
 .copy button { font: inherit; font-size: 12px; color: var(--fg); background: var(--line); border: 0; border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+.copy button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .windows-only { display: none; }
 body[data-os="windows"] .windows-only { display: block; }
