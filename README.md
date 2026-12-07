@@ -1,0 +1,21 @@
+# claude-activity-map
+
+A heatmap of when you talk to Claude. Drop in your history and see every message you've sent, hour by hour, with your git commits next to it if you want.
+
+Everything happens in your browser. Nothing gets uploaded anywhere.
+
+## Getting your data
+
+- **Claude Code:** `~/.claude/history.jsonl`
+- **claude.ai:** Settings → Privacy → Export data, then drop the zip you get by email
+- **Git commits:** run `sh collect-commits.sh ~/code` and drop the `commits.csv` it writes
+
+## Running it
+
+It's just static files, so any web server works:
+
+```sh
+python3 -m http.server
+```
+
+Add `?sample` to the URL to try it with made-up data.

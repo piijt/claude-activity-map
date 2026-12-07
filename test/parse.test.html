@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parser tests</title>
+<script src="../vendor/jszip.min.js"></script>
+<script src="../parse.js"></script>
+</head>
+<body>
+<pre id="out"></pre>
+<script>
+(async () => {
+  const P = window.ActivityParse;
+  const results = [];
+  const test = async (name, fn) => {
+    try { await fn(); results.push(`PASS ${name}`); } catch (e) { results.push(`FAIL ${name}: ${e.message}`); }
+  };
+  const eq = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${JSON.stringify(a)} !== ${JSON.stringify(b)}`); };
+
+  const ts = new Date(2026, 3, 21, 9, 5).getTime();
+  const history = [
+    JSON.stringify({display: 'fix the bug', timestamp: ts, project: '/x'}),
+    JSON.stringify({display: '/clear', timestamp: ts, project: '/x'}),
+    JSON.stringify({display: '/review 123', timestamp: ts + 60000, project: '/x'}),
+    'not json',
+    '',
+  ].join('\n');
+
+  const conversations = [
+    {uuid: 'a', chat_messages: [
+      {sender: 'human', created_at: '2024-05-01T12:34:56.000000Z'},
+      {sender: 'assistant', created_at: '2024-05-01T12:35:10.000000Z'},
+    ]},
+    {uuid: 'b', chat_messages: []},
+  ];
+
+  await test('history keeps prompts and drops bare slash commands', () => {
+    eq(P.parseClaudeCodeHistory(history), [
+      {time: '2026-04-21T09:05', kind: 'prompt'},
+      {time: '2026-04-21T09:06', kind: 'prompt'},
+    ]);
+  });
+
+  await test('claude.ai export counts only human messages, in local time', () => {
+    eq(P.parseClaudeAiConversations(conversations), [{time: P.wallClock(new Date('2024-05-01T12:34:56Z')), kind: 'prompt'}]);
+  });
+
+  await test('commits keep the author wall-clock time', () => {
+    eq(P.parseCommitsCsv('hash,time\nabc,2025-01-02T23:15:00+01:00\ndef,garbage\n'), [{time: '2025-01-02T23:15', kind: 'commit'}]);
+  });
+
+  await test('commits csv without a time column yields nothing', () => {
+    eq(P.parseCommitsCsv('a,b\n1,2'), []);
+  });
+
+  await test('parseFile routes each kind of file', async () => {
+    const text = (s) => () => Promise.resolve(s);
+    eq((await P.parseFile('history.jsonl', text(history))).source, 'Claude Code');
+    eq((await P.parseFile('conversations.json', text(JSON.stringify(conversations)))).source, 'claude.ai');
+    eq((await P.parseFile('commits.csv', text('hash,time\na,2025-01-02T10:00:00Z'))).source, 'git');
+    const zip = new JSZip();
+    zip.file('data-2026/conversations.json', JSON.stringify(conversations));
+    const blob = await zip.generateAsync({type: 'uint8array'});
+    const parsed = await P.parseFile('export.zip', null, () => JSZip.loadAsync(blob));
+    eq([parsed.source, parsed.events.length], ['claude.ai', 1]);
+  });
+
+  await test('parseFile rejects an unknown file', async () => {
+    let threw = false;
+    try { await P.parseFile('notes.txt', () => Promise.resolve('hello')); } catch { threw = true; }
+    eq(threw, true);
+  });
+
+  document.getElementById('out').textContent = results.join('\n') + '\nDONE';
+})();
+</script>
+</body>
+</html>

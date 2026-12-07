@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Activity Map</title>
+<meta name="description" content="See every message you have sent Claude, hour by hour. Your files never leave your browser.">
+<link rel="stylesheet" href="style.css">
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="parse.js"></script>
+<script src="chart.js"></script>
+</head>
+<body>
+<main>
+  <header class="intro">
+    <h1>Claude Activity Map</h1>
+    <p>Every message you have sent Claude, hour by hour, and your git commits beside them if you like. Your files are read in this browser tab and are never uploaded.</p>
+  </header>
+
+  <section class="drop" id="drop" tabindex="0" aria-label="Add your files">
+    <p class="drop-title">Drop your files here, or <label class="pick">choose files<input type="file" id="files" multiple accept=".jsonl,.json,.zip,.csv"></label></p>
+    <p class="drop-hint">You can add several, from any of the sources below. <button type="button" id="sample" class="link">Try it with sample data</button></p>
+    <ul class="chips" id="chips"></ul>
+    <p class="error" id="error" role="alert" hidden></p>
+  </section>
+
+  <section class="sc" id="result" hidden>
+    <div class="head">
+      <h2>Your activity <span id="range"></span></h2>
+      <div class="toggle" role="group" aria-label="What to show">
+        <button type="button" data-kind="both" aria-pressed="true">Both</button>
+        <button type="button" data-kind="prompt" aria-pressed="false">Prompts</button>
+        <button type="button" data-kind="commit" aria-pressed="false">Commits</button>
+      </div>
+    </div>
+    <dl class="stats">
+      <div><dt>Prompts</dt><dd id="s-prompts">—</dd></div>
+      <div><dt>Commits</dt><dd id="s-commits">—</dd></div>
+      <div><dt>Active days</dt><dd id="s-days">—</dd></div>
+      <div><dt>Busiest day</dt><dd id="s-busiest">—</dd></div>
+      <div><dt>Peak hour</dt><dd id="s-peak">—</dd></div>
+    </dl>
+    <div class="chart" id="heatmap"></div>
+    <p class="foot">Times are your local time. Scroll sideways for older days.</p>
+  </section>
+
+  <section class="how">
+    <h2>Where to find your files</h2>
+    <div class="how-grid">
+      <article>
+        <h3>Claude Code</h3>
+        <p>Your prompt history is one file:</p>
+        <pre><code>~/.claude/history.jsonl</code></pre>
+        <p>The folder is hidden. In the file picker on a Mac, press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd> and paste the path. Bare commands such as <code>/clear</code> are left out.</p>
+      </article>
+      <article>
+        <h3>claude.ai</h3>
+        <p>In Claude, open Settings → Privacy → Export data. You will get an email with a zip a little later. Drop the zip as it is.</p>
+      </article>
+      <article>
+        <h3>Git commits (optional)</h3>
+        <p>Download <a href="collect-commits.sh" download>collect-commits.sh</a> and run it on the folder that holds your repos:</p>
+        <pre><code>sh collect-commits.sh ~/code</code></pre>
+        <p>It writes <code>commits.csv</code> with the time of every commit you authored, and nothing else. Then drop that file here.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
