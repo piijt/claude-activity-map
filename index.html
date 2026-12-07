@@ -13,17 +13,27 @@
 </head>
 <body>
 <main>
-  <header class="intro">
-    <h1>Claude Activity Map</h1>
-    <p>Every message you have sent Claude, hour by hour, and your git commits beside them if you like. Your files are read in this browser tab and are never uploaded.</p>
+  <nav class="top">
+    <span class="brand">Claude Activity Map</span>
+    <a href="https://github.com/piijt/claude-activity-map">Source on GitHub</a>
+  </nav>
+
+  <header class="hero">
+    <h1>When do you talk to&nbsp;Claude?</h1>
+    <p class="lede">Drop in your Claude history and see every message you've sent, hour by hour, for as far back as it goes. The file is read right here in your browser and never uploaded.</p>
   </header>
 
   <section class="drop" id="drop" tabindex="0" aria-label="Add your files">
-    <p class="drop-title">Drop your files here, or <label class="pick">choose files<input type="file" id="files" multiple accept=".jsonl,.json,.zip,.csv"></label></p>
-    <p class="drop-hint">You can add several, from any of the sources below. <button type="button" id="sample" class="link">Try it with sample data</button></p>
+    <p class="drop-title">Drop your history here, or <label class="pick">choose a file<input type="file" id="files" multiple accept=".jsonl,.json,.zip,.csv"></label></p>
+    <p class="drop-hint">Claude Code, claude.ai and git commits all work, and you can add more than one. <button type="button" id="sample" class="link">Try it with sample data</button></p>
     <ul class="chips" id="chips"></ul>
     <p class="error" id="error" role="alert" hidden></p>
   </section>
+
+  <figure class="preview" id="preview" aria-hidden="true">
+    <div class="preview-chart" id="preview-chart"></div>
+    <figcaption>An example: five months of made-up activity. Each column is a day, each row an hour, from midnight at the top.</figcaption>
+  </figure>
 
   <section class="sc" id="result" hidden>
     <div class="head">
@@ -67,6 +77,10 @@
       </article>
     </div>
   </section>
+
+  <footer class="bottom">
+    <p>No accounts, no tracking, no server. It's a static page, so you can read every line of what it does.</p>
+  </footer>
 </main>
 <script src="app.js"></script>
 </body>

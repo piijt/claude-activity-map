@@ -1,5 +1,5 @@
 const {parseFile, wallClock} = window.ActivityParse;
-const {summarize, mount, draw, hourLabel} = window.ActivityChart;
+const {summarize, mount, draw, hourLabel, ramp} = window.ActivityChart;
 
 const sources = new Map();
 let kind = 'both';
@@ -90,6 +90,7 @@ function render() {
   renderChips();
   events = [...sources.values()].flatMap((s) => s.events).sort((a, b) => d3.ascending(a.time, b.time));
   $('result').hidden = !events.length;
+  document.body.classList.toggle('has-data', events.length > 0);
   if (!events.length) return;
   const hasCommits = events.some((e) => e.kind === 'commit');
   document.querySelector('.toggle').hidden = !hasCommits;
@@ -135,9 +136,9 @@ new ResizeObserver(() => {
 }).observe($('heatmap'));
 
 const historyHelp = {
-  mac: {path: '~/.claude/history.jsonl', tip: 'Click choose files, press ⌘⇧G, paste the path and press Enter.'},
-  windows: {path: '%USERPROFILE%\\.claude\\history.jsonl', tip: 'Click choose files, paste the path into the File name box and press Enter.'},
-  linux: {path: '~/.claude/history.jsonl', tip: 'Click choose files, press Ctrl+L, paste the path and press Enter.'},
+  mac: {path: '~/.claude/history.jsonl', tip: 'Click choose a file, press ⌘⇧G, paste the path and press Enter.'},
+  windows: {path: '%USERPROFILE%\\.claude\\history.jsonl', tip: 'Click choose a file, paste the path into the File name box and press Enter.'},
+  linux: {path: '~/.claude/history.jsonl', tip: 'Click choose a file, press Ctrl+L, paste the path and press Enter.'},
 };
 
 function detectOs() {
@@ -155,5 +156,23 @@ function showOs(os) {
 }
 
 showOs(detectOs());
+
+function drawPreview() {
+  const cells = d3.rollup(sampleEvents(), (v) => v.length, (e) => e.time.slice(0, 10), (e) => +e.time.slice(11, 13));
+  const keys = [...cells.keys()].sort();
+  const days = d3.utcDay.range(new Date(keys[0] + 'T00:00Z'), d3.utcDay.offset(new Date(keys.at(-1) + 'T00:00Z'), 1)).map(d3.utcFormat('%Y-%m-%d'));
+  const color = d3.scaleSequentialLog(ramp).domain([1, d3.max([...cells.values()].flatMap((h) => [...h.values()]))]);
+  const svg = d3.select('#preview-chart').append('svg')
+    .attr('viewBox', `0 0 ${days.length} 24`).attr('preserveAspectRatio', 'none');
+  svg.selectAll('g').data(days).join('g')
+    .attr('class', 'col')
+    .style('animation-delay', (_, i) => `${(i / days.length) * 1.6}s`)
+    .selectAll('rect').data((d, i) => [...(cells.get(d) ?? [])].map(([h, n]) => ({x: i, h, n})))
+    .join('rect')
+    .attr('x', (c) => c.x).attr('y', (c) => c.h).attr('width', 1.02).attr('height', 1.02)
+    .attr('fill', (c) => color(c.n));
+}
+
+drawPreview();
 
 if (new URLSearchParams(location.search).has('sample')) $('sample').click();

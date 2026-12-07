@@ -103,5 +103,5 @@
     if (!m.scrolled) { m.scroll.scrollLeft = W; m.scrolled = true; }
   }
 
-  root.ActivityChart = {summarize, mount, draw, hourLabel};
+  root.ActivityChart = {summarize, mount, draw, hourLabel, ramp};
 })(window);

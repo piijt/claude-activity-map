@@ -7,25 +7,46 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--page); color: var(--fg); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 1400px; margin: 0 auto; padding: 32px 16px 64px; display: flex; flex-direction: column; gap: 20px; }
-h1 { margin: 0 0 6px; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
 h2 { margin: 0; font-size: 16px; font-weight: 500; }
 h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
-.intro p { margin: 0; color: var(--muted); max-width: 62ch; }
+
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; }
+.brand { font-weight: 600; }
+.top a { color: var(--muted); text-decoration: none; }
+.top a:hover, .top a:focus-visible { color: var(--fg); text-decoration: underline; }
+
+.hero { padding: clamp(32px, 8vw, 96px) 0 8px; }
+.hero h1 { margin: 0; max-width: 14ch; font-size: clamp(40px, 7.5vw, 88px); line-height: 0.98; font-weight: 700; letter-spacing: -0.035em; text-wrap: balance; }
+.lede { margin: 22px 0 0; max-width: 54ch; color: var(--muted); font-size: clamp(16px, 1.6vw, 19px); line-height: 1.5; }
+body.has-data .hero { padding-top: 24px; }
+body.has-data .hero h1 { font-size: clamp(28px, 4vw, 40px); max-width: none; }
+body.has-data .preview { display: none; }
+
+.preview { margin: 0; }
+.preview-chart { height: clamp(200px, 30vw, 360px); }
+.preview-chart svg { display: block; width: 100%; height: 100%; }
+.preview-chart .col { animation: fill-in .5s ease-out both; }
+@keyframes fill-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .preview-chart .col { animation: none; } }
+.preview figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; }
+
+.bottom { border-top: 1px solid var(--line); padding-top: 18px; color: var(--muted); font-size: 13px; }
+.bottom p { margin: 0; }
 a { color: var(--accent); }
 code, kbd, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
 pre { margin: 6px 0; padding: 8px 10px; background: var(--btn); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
 kbd { padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--btn); }
 
-.drop { border: 1.5px dashed var(--line); border-radius: 14px; padding: 28px 20px; text-align: center; background: var(--bg); transition: border-color .15s, background .15s; }
+.drop { border: 1.5px dashed #33505a; border-radius: 14px; padding: 28px 20px; text-align: left; background: var(--bg); transition: border-color .15s, background .15s; }
 .drop.over { border-color: var(--accent); background: #0e1a22; }
 .drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.drop-title { margin: 0; font-size: 17px; }
+.drop-title { margin: 0; font-size: 19px; font-weight: 500; }
 .drop-hint { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .pick { color: var(--accent); text-decoration: underline; cursor: pointer; }
 .pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .pick:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 .link { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
-.chips { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chips { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .chips li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; background: var(--btn); }
 .chips li span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .chips button { font: inherit; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 0 6px; border-radius: 999px; }
