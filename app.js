@@ -15,7 +15,8 @@ function showError(message) {
   $('error').hidden = !message;
 }
 
-const SHARED = 'shared link';
+const SHARED = ActivitySession.SHARED;
+let saved = false;
 
 async function addFiles(files) {
   showError('');
@@ -135,12 +136,7 @@ $('share-native').addEventListener('click', async () => {
 
 for (const link of document.querySelectorAll('.stats-link')) {
   link.addEventListener('click', () => {
-    if (!events.length) return;
-    try {
-      sessionStorage.setItem('activity-events', JSON.stringify({events, precise: !sources.has(SHARED)}));
-    } catch {
-      link.href = `stats.html#d=${encoded.text}`;
-    }
+    if (events.length && !saved && encoded.text) link.href = `stats.html#d=${encoded.text}`;
   });
 }
 
@@ -154,6 +150,7 @@ function render() {
   renderChips();
   $('who').textContent = sources.size === 1 && sources.has(SHARED) ? 'Shared activity' : 'Your activity';
   events = [...sources.values()].flatMap((s) => s.events).sort((a, b) => d3.ascending(a.time, b.time));
+  saved = ActivitySession.save(sources);
   $('result').hidden = !events.length;
   document.body.classList.toggle('has-data', events.length > 0);
   if (!events.length) return;
@@ -177,7 +174,7 @@ function wireToggle(id, onPick) {
   }
 }
 wireToggle('kind-toggle', (b) => { kind = b.dataset.kind; });
-wireToggle('view-toggle', (b) => { view = b.dataset.view; chart.scrolled = false; });
+wireToggle('view-toggle', (b) => { view = b.dataset.view; chart.scrolled = false; ActivitySession.saveView(view); });
 
 const drop = $('drop');
 for (const type of ['dragenter', 'dragover']) {
@@ -232,6 +229,7 @@ if (!ActivityHeroGL.start($('preview-chart'), previewEvents, ramp)) ActivityHero
 
 function setView(next) {
   view = next;
+  ActivitySession.saveView(view);
   for (const b of document.querySelectorAll('#view-toggle button')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
 }
 
@@ -239,14 +237,24 @@ async function loadFromLink() {
   const params = new URLSearchParams(location.hash.slice(1));
   if (!params.get('d')) return;
   try {
-    sources.set(SHARED, {source: 'shared', events: await ActivityLink.decode(params.get('d'))});
+    const shared = await ActivityLink.decode(params.get('d'));
+    sources.clear();
+    sources.set(SHARED, {source: 'shared', events: shared});
     setView(params.get('v') === 'days' ? 'days' : 'hours');
     render();
   } catch {
     showError('This shared link is broken or cut short. Ask for the link again, or drop your own files.');
   }
 }
-loadFromLink();
+if (new URLSearchParams(location.hash.slice(1)).get('d')) {
+  loadFromLink();
+} else {
+  for (const [name, source] of ActivitySession.load()) sources.set(name, source);
+  if (sources.size) {
+    setView(ActivitySession.loadView() === 'days' ? 'days' : 'hours');
+    render();
+  }
+}
 window.addEventListener('hashchange', loadFromLink);
 
 if (new URLSearchParams(location.search).has('sample')) $('sample').click();

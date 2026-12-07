@@ -73,12 +73,13 @@ function render(stats) {
 
 async function loadEvents() {
   const params = new URLSearchParams(location.hash.slice(1));
-  if (params.get('d')) return {events: await ActivityLink.decode(params.get('d')), precise: false};
-  try {
-    const saved = JSON.parse(sessionStorage.getItem('activity-events') ?? 'null');
-    if (saved?.events?.length) return saved;
-  } catch { }
-  return null;
+  if (params.get('d')) {
+    for (const link of document.querySelectorAll('.map-link')) link.href = './' + location.hash;
+    return {events: await ActivityLink.decode(params.get('d')), precise: false};
+  }
+  const sources = ActivitySession.load();
+  const events = [...sources.values()].flatMap((s) => s.events);
+  return events.length ? {events, precise: !sources.has(ActivitySession.SHARED)} : null;
 }
 
 (async () => {
