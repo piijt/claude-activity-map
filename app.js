@@ -134,4 +134,37 @@ new ResizeObserver(() => {
   draw(chart, events, kind);
 }).observe($('heatmap'));
 
+const historyHelp = {
+  mac: {path: '~/.claude/history.jsonl', tip: 'Click choose files, press ⌘⇧G, paste the path and press Enter.'},
+  windows: {path: '%USERPROFILE%\\.claude\\history.jsonl', tip: 'Click choose files, paste the path into the File name box and press Enter.'},
+  linux: {path: '~/.claude/history.jsonl', tip: 'Click choose files, press Ctrl+L, paste the path and press Enter.'},
+};
+
+function detectOs() {
+  const platform = (navigator.userAgentData?.platform || navigator.platform || navigator.userAgent).toLowerCase();
+  if (platform.includes('mac')) return 'mac';
+  if (platform.includes('win')) return 'windows';
+  if (platform.includes('linux') || platform.includes('x11')) return 'linux';
+  return 'mac';
+}
+
+function showOs(os) {
+  document.body.dataset.os = os;
+  $('history-path').textContent = historyHelp[os].path;
+  $('history-tip').textContent = `${historyHelp[os].tip} Bare commands such as /clear are left out.`;
+  for (const b of document.querySelectorAll('.os button')) b.setAttribute('aria-pressed', String(b.dataset.os === os));
+}
+
+for (const b of document.querySelectorAll('.os button')) b.addEventListener('click', () => showOs(b.dataset.os));
+$('copy-path').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('history-path').textContent);
+    $('copy-path').textContent = 'Copied';
+  } catch {
+    $('copy-path').textContent = 'Select it';
+  }
+  setTimeout(() => { $('copy-path').textContent = 'Copy'; }, 1500);
+});
+showOs(detectOs());
+
 if (new URLSearchParams(location.search).has('sample')) $('sample').click();

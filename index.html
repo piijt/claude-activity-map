@@ -49,10 +49,17 @@
     <h2>Where to find your files</h2>
     <div class="how-grid">
       <article>
-        <h3>Claude Code</h3>
+        <div class="how-head">
+          <h3>Claude Code</h3>
+          <div class="os" role="group" aria-label="Your system">
+            <button type="button" data-os="mac">macOS</button>
+            <button type="button" data-os="windows">Windows</button>
+            <button type="button" data-os="linux">Linux</button>
+          </div>
+        </div>
         <p>Your prompt history is one file:</p>
-        <pre><code>~/.claude/history.jsonl</code></pre>
-        <p>The folder is hidden. In the file picker on a Mac, press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd> and paste the path. Bare commands such as <code>/clear</code> are left out.</p>
+        <div class="copy"><code id="history-path"></code><button type="button" id="copy-path">Copy</button></div>
+        <p id="history-tip"></p>
       </article>
       <article>
         <h3>claude.ai</h3>
@@ -63,6 +70,7 @@
         <p>Download <a href="collect-commits.sh" download>collect-commits.sh</a> and run it on the folder that holds your repos:</p>
         <pre><code>sh collect-commits.sh ~/code</code></pre>
         <p>It writes <code>commits.csv</code> with the time of every commit you authored, and nothing else. Then drop that file here.</p>
+        <p class="windows-only">On Windows, run it in Git Bash.</p>
       </article>
     </div>
   </section>

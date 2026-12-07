@@ -6,7 +6,7 @@ Everything happens in your browser. Nothing gets uploaded anywhere.
 
 ## Getting your data
 
-- **Claude Code:** `~/.claude/history.jsonl`
+- **Claude Code:** `~/.claude/history.jsonl` (on Windows `%USERPROFILE%\.claude\history.jsonl`)
 - **claude.ai:** Settings → Privacy → Export data, then drop the zip you get by email
 - **Git commits:** run `sh collect-commits.sh ~/code` and drop the `commits.csv` it writes
 
