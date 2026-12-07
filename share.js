@@ -4,17 +4,17 @@
   const font = (size, weight = 400) => `${weight} ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
 
   function shareText(stats) {
-    return `I've sent Claude ${fmt(stats.prompts)} messages over ${fmt(stats.activeDays)} days. This is when. Map your own:`;
+    return `I've sent Claude ${fmt(stats.prompts)} messages over ${fmt(stats.activeDays)} days. This is when.`;
   }
 
-  function shareLinks(stats) {
+  function shareLinks(stats, url) {
     const text = shareText(stats);
     const enc = encodeURIComponent;
     return {
-      x: `https://x.com/intent/post?text=${enc(text)}&url=${enc(SITE)}`,
-      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(SITE)}`,
-      bluesky: `https://bsky.app/intent/compose?text=${enc(`${text} ${SITE}`)}`,
-      reddit: `https://www.reddit.com/submit?url=${enc(SITE)}&title=${enc(text.replace(/ Map your own:$/, ''))}`,
+      x: `https://x.com/intent/post?text=${enc(text)}&url=${enc(url)}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`,
+      bluesky: `https://bsky.app/intent/compose?text=${enc(`${text} ${url}`)}`,
+      reddit: `https://www.reddit.com/submit?url=${enc(url)}&title=${enc(text)}`,
     };
   }
 

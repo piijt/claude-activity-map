@@ -18,6 +18,7 @@
 <script src="parse.js"></script>
 <script src="chart.js"></script>
 <script src="share.js"></script>
+<script src="link.js"></script>
 </head>
 <body>
 <main>
@@ -45,7 +46,7 @@
 
   <section class="sc" id="result" hidden>
     <div class="head">
-      <h2>Your activity <span id="range"></span></h2>
+      <h2><span id="who">Your activity</span> <span id="range"></span></h2>
       <div class="controls">
       <div class="toggle" id="view-toggle" role="group" aria-label="How to group">
         <button type="button" data-view="hours" aria-pressed="true">By hour</button>
@@ -69,6 +70,7 @@
     <p class="foot">Times are your local time. Scroll sideways for older days.</p>
     <div class="share">
       <span>Share your map</span>
+      <button type="button" id="copy-link">Copy link</button>
       <a id="share-x" target="_blank" rel="noopener">X</a>
       <a id="share-linkedin" target="_blank" rel="noopener">LinkedIn</a>
       <a id="share-bluesky" target="_blank" rel="noopener">Bluesky</a>
@@ -76,7 +78,7 @@
       <button type="button" id="share-native" hidden>More…</button>
       <button type="button" id="download">Download image</button>
     </div>
-    <p class="share-note">The links share your numbers and a link to this page. To post the chart itself, download the image and attach it.</p>
+    <p class="share-note">The link holds how many prompts and commits you made each hour, never what you wrote. Anyone who has it can see your map.</p>
   </section>
 
   <section class="how">

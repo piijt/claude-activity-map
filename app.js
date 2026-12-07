@@ -15,8 +15,11 @@ function showError(message) {
   $('error').hidden = !message;
 }
 
+const SHARED = 'shared link';
+
 async function addFiles(files) {
   showError('');
+  sources.delete(SHARED);
   for (const file of files) {
     try {
       const {source, events: found} = await parseFile(file.name, () => file.text(), () => JSZip.loadAsync(file));
@@ -86,16 +89,30 @@ function renderStats() {
   const from = span(new Date(events[0].time)), to = span(new Date(events[events.length - 1].time));
   rangeText = from === to ? from : `${from} – ${to}`;
   $('range').textContent = `· ${rangeText}`;
-  renderShare(s);
 }
 
 let rangeText = '';
+let shareUrl = ActivityShare.SITE;
+let encoded = {events: null, text: ''};
 
-function renderShare(stats) {
-  const links = ActivityShare.shareLinks(stats);
+async function renderShare() {
+  if (encoded.events !== events) encoded = {events, text: await ActivityLink.encode(events)};
+  shareUrl = `${ActivityShare.SITE}#d=${encoded.text}${view === 'days' ? '&v=days' : ''}`;
+  const links = ActivityShare.shareLinks(summarize(events), shareUrl);
   for (const [name, url] of Object.entries(links)) $(`share-${name}`).href = url;
   $('share-native').hidden = !(navigator.canShare && navigator.canShare({files: [new File([''], 'x.png', {type: 'image/png'})]}));
 }
+
+$('copy-link').addEventListener('click', async () => {
+  await renderShare();
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    $('copy-link').textContent = 'Link copied';
+  } catch {
+    window.prompt('Copy this link:', shareUrl);
+  }
+  setTimeout(() => { $('copy-link').textContent = 'Copy link'; }, 2000);
+});
 
 async function imageFile() {
   const canvas = ActivityShare.renderImage(events, kind, view, summarize(events), rangeText);
@@ -112,17 +129,19 @@ $('download').addEventListener('click', async () => {
 $('share-native').addEventListener('click', async () => {
   const file = await imageFile();
   try {
-    await navigator.share({files: [file], text: ActivityShare.shareText(summarize(events)), url: ActivityShare.SITE});
+    await navigator.share({files: [file], text: ActivityShare.shareText(summarize(events)), url: shareUrl});
   } catch { }
 });
 
 function redraw() {
   $('heatmap').dataset.view = view;
   draw(chart, events, kind, view);
+  renderShare();
 }
 
 function render() {
   renderChips();
+  $('who').textContent = sources.size === 1 && sources.has(SHARED) ? 'Shared activity' : 'Your activity';
   events = [...sources.values()].flatMap((s) => s.events).sort((a, b) => d3.ascending(a.time, b.time));
   $('result').hidden = !events.length;
   document.body.classList.toggle('has-data', events.length > 0);
@@ -214,5 +233,24 @@ function drawPreview() {
 }
 
 drawPreview();
+
+function setView(next) {
+  view = next;
+  for (const b of document.querySelectorAll('#view-toggle button')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+}
+
+async function loadFromLink() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!params.get('d')) return;
+  try {
+    sources.set(SHARED, {source: 'shared', events: await ActivityLink.decode(params.get('d'))});
+    setView(params.get('v') === 'days' ? 'days' : 'hours');
+    render();
+  } catch {
+    showError('This shared link is broken or cut short. Ask for the link again, or drop your own files.');
+  }
+}
+loadFromLink();
+window.addEventListener('hashchange', loadFromLink);
 
 if (new URLSearchParams(location.search).has('sample')) $('sample').click();
