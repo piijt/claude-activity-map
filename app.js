@@ -133,6 +133,17 @@ $('share-native').addEventListener('click', async () => {
   } catch { }
 });
 
+for (const link of document.querySelectorAll('.stats-link')) {
+  link.addEventListener('click', () => {
+    if (!events.length) return;
+    try {
+      sessionStorage.setItem('activity-events', JSON.stringify({events, precise: !sources.has(SHARED)}));
+    } catch {
+      link.href = `stats.html#d=${encoded.text}`;
+    }
+  });
+}
+
 function redraw() {
   $('heatmap').dataset.view = view;
   draw(chart, events, kind, view);
@@ -216,23 +227,8 @@ function showOs(os) {
 
 showOs(detectOs());
 
-function drawPreview() {
-  const cells = d3.rollup(sampleEvents(), (v) => v.length, (e) => e.time.slice(0, 10), (e) => +e.time.slice(11, 13));
-  const keys = [...cells.keys()].sort();
-  const days = d3.utcDay.range(new Date(keys[0] + 'T00:00Z'), d3.utcDay.offset(new Date(keys.at(-1) + 'T00:00Z'), 1)).map(d3.utcFormat('%Y-%m-%d'));
-  const color = d3.scaleSequentialLog(ramp).domain([1, d3.max([...cells.values()].flatMap((h) => [...h.values()]))]);
-  const svg = d3.select('#preview-chart').append('svg')
-    .attr('viewBox', `0 0 ${days.length} 24`).attr('preserveAspectRatio', 'none');
-  svg.selectAll('g').data(days).join('g')
-    .attr('class', 'col')
-    .style('animation-delay', (_, i) => `${(i / days.length) * 1.6}s`)
-    .selectAll('rect').data((d, i) => [...(cells.get(d) ?? [])].map(([h, n]) => ({x: i, h, n})))
-    .join('rect')
-    .attr('x', (c) => c.x).attr('y', (c) => c.h).attr('width', 1.02).attr('height', 1.02)
-    .attr('fill', (c) => color(c.n));
-}
-
-drawPreview();
+const previewEvents = sampleEvents();
+if (!ActivityHeroGL.start($('preview-chart'), previewEvents, ramp)) ActivityHero.start($('preview-chart'), previewEvents, ramp);
 
 function setView(next) {
   view = next;
