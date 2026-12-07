@@ -57,9 +57,6 @@ svg text { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nu
 .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .how article { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
 .how p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
-.copy { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 6px 6px 6px 10px; background: var(--btn); border: 1px solid var(--line); border-radius: 8px; }
-.copy code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; }
-.copy button { font: inherit; font-size: 12px; color: var(--fg); background: var(--line); border: 0; border-radius: 6px; padding: 3px 10px; cursor: pointer; }
-.copy button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.select-all { user-select: all; -webkit-user-select: all; }
 .windows-only { display: none; }
 body[data-os="windows"] .windows-only { display: block; }

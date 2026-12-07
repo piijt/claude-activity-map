@@ -154,15 +154,6 @@ function showOs(os) {
   $('history-tip').textContent = `${historyHelp[os].tip} Bare commands such as /clear are left out.`;
 }
 
-$('copy-path').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText($('history-path').textContent);
-    $('copy-path').textContent = 'Copied';
-  } catch {
-    $('copy-path').textContent = 'Select it';
-  }
-  setTimeout(() => { $('copy-path').textContent = 'Copy'; }, 1500);
-});
 showOs(detectOs());
 
 if (new URLSearchParams(location.search).has('sample')) $('sample').click();
