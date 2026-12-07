@@ -5,11 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Claude Activity Map</title>
 <meta name="description" content="See every message you have sent Claude, hour by hour. Your files never leave your browser.">
+<meta property="og:title" content="When do you talk to Claude?">
+<meta property="og:description" content="See every message you have sent Claude, hour by hour. Your files never leave your browser.">
+<meta property="og:url" content="https://piijt.github.io/claude-activity-map/">
+<meta property="og:image" content="https://piijt.github.io/claude-activity-map/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="parse.js"></script>
 <script src="chart.js"></script>
+<script src="share.js"></script>
 </head>
 <body>
 <main>
@@ -38,10 +46,16 @@
   <section class="sc" id="result" hidden>
     <div class="head">
       <h2>Your activity <span id="range"></span></h2>
-      <div class="toggle" role="group" aria-label="What to show">
+      <div class="controls">
+      <div class="toggle" id="view-toggle" role="group" aria-label="How to group">
+        <button type="button" data-view="hours" aria-pressed="true">By hour</button>
+        <button type="button" data-view="days" aria-pressed="false">By day</button>
+      </div>
+      <div class="toggle" id="kind-toggle" role="group" aria-label="What to show">
         <button type="button" data-kind="both" aria-pressed="true">Both</button>
         <button type="button" data-kind="prompt" aria-pressed="false">Prompts</button>
         <button type="button" data-kind="commit" aria-pressed="false">Commits</button>
+      </div>
       </div>
     </div>
     <dl class="stats">
@@ -51,8 +65,18 @@
       <div><dt>Busiest day</dt><dd id="s-busiest">—</dd></div>
       <div><dt>Peak hour</dt><dd id="s-peak">—</dd></div>
     </dl>
-    <div class="chart" id="heatmap"></div>
+    <div class="chart" id="heatmap" data-view="hours"></div>
     <p class="foot">Times are your local time. Scroll sideways for older days.</p>
+    <div class="share">
+      <span>Share your map</span>
+      <a id="share-x" target="_blank" rel="noopener">X</a>
+      <a id="share-linkedin" target="_blank" rel="noopener">LinkedIn</a>
+      <a id="share-bluesky" target="_blank" rel="noopener">Bluesky</a>
+      <a id="share-reddit" target="_blank" rel="noopener">Reddit</a>
+      <button type="button" id="share-native" hidden>More…</button>
+      <button type="button" id="download">Download image</button>
+    </div>
+    <p class="share-note">The links share your numbers and a link to this page. To post the chart itself, download the image and attach it.</p>
   </section>
 
   <section class="how">

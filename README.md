@@ -2,6 +2,8 @@
 
 A heatmap of when you talk to Claude. Drop in your history and see every message you've sent, hour by hour, with your git commits next to it if you want.
 
+You can flip between an hour-by-hour view and a GitHub-style calendar, and download an image of it to share.
+
 Everything happens in your browser. Nothing gets uploaded anywhere.
 
 ## Getting your data

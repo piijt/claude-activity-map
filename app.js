@@ -3,6 +3,7 @@ const {summarize, mount, draw, hourLabel, ramp} = window.ActivityChart;
 
 const sources = new Map();
 let kind = 'both';
+let view = 'hours';
 let chart = null;
 let events = [];
 
@@ -83,7 +84,41 @@ function renderStats() {
   } else busiest.textContent = '—';
   const span = d3.timeFormat('%b %Y');
   const from = span(new Date(events[0].time)), to = span(new Date(events[events.length - 1].time));
-  $('range').textContent = `· ${from === to ? from : `${from} – ${to}`}`;
+  rangeText = from === to ? from : `${from} – ${to}`;
+  $('range').textContent = `· ${rangeText}`;
+  renderShare(s);
+}
+
+let rangeText = '';
+
+function renderShare(stats) {
+  const links = ActivityShare.shareLinks(stats);
+  for (const [name, url] of Object.entries(links)) $(`share-${name}`).href = url;
+  $('share-native').hidden = !(navigator.canShare && navigator.canShare({files: [new File([''], 'x.png', {type: 'image/png'})]}));
+}
+
+async function imageFile() {
+  const canvas = ActivityShare.renderImage(events, kind, view, summarize(events), rangeText);
+  return new File([await ActivityShare.toBlob(canvas)], 'claude-activity.png', {type: 'image/png'});
+}
+
+$('download').addEventListener('click', async () => {
+  const url = URL.createObjectURL(await imageFile());
+  const a = Object.assign(document.createElement('a'), {href: url, download: 'claude-activity.png'});
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+$('share-native').addEventListener('click', async () => {
+  const file = await imageFile();
+  try {
+    await navigator.share({files: [file], text: ActivityShare.shareText(summarize(events)), url: ActivityShare.SITE});
+  } catch { }
+});
+
+function redraw() {
+  $('heatmap').dataset.view = view;
+  draw(chart, events, kind, view);
 }
 
 function render() {
@@ -93,21 +128,26 @@ function render() {
   document.body.classList.toggle('has-data', events.length > 0);
   if (!events.length) return;
   const hasCommits = events.some((e) => e.kind === 'commit');
-  document.querySelector('.toggle').hidden = !hasCommits;
+  $('kind-toggle').hidden = !hasCommits;
   if (!hasCommits) kind = 'both';
   renderStats();
   chart ??= mount($('heatmap'));
   chart.scrolled = false;
-  draw(chart, events, kind);
+  redraw();
 }
 
-for (const b of document.querySelectorAll('.toggle button')) {
-  b.addEventListener('click', () => {
-    kind = b.dataset.kind;
-    for (const o of document.querySelectorAll('.toggle button')) o.setAttribute('aria-pressed', String(o === b));
-    draw(chart, events, kind);
-  });
+function wireToggle(id, onPick) {
+  const buttons = document.querySelectorAll(`#${id} button`);
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      for (const o of buttons) o.setAttribute('aria-pressed', String(o === b));
+      onPick(b);
+      redraw();
+    });
+  }
 }
+wireToggle('kind-toggle', (b) => { kind = b.dataset.kind; });
+wireToggle('view-toggle', (b) => { view = b.dataset.view; chart.scrolled = false; });
 
 const drop = $('drop');
 for (const type of ['dragenter', 'dragover']) {
@@ -132,7 +172,7 @@ new ResizeObserver(() => {
   const w = $('heatmap').clientWidth;
   if (!chart || !events.length || w === lastWidth) return;
   lastWidth = w;
-  draw(chart, events, kind);
+  redraw();
 }).observe($('heatmap'));
 
 const historyHelp = {
