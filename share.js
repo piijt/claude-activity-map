@@ -1,7 +1,8 @@
 (function (root) {
   const SITE = 'https://piijt.github.io/claude-activity-map/';
   const fmt = d3.format(',');
-  const font = (size, weight = 400) => `${weight} ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  const font = (size, weight = 400, family = '"Fira Sans", system-ui, -apple-system, "Segoe UI", sans-serif') => `${weight} ${size}px ${family}`;
+  const DISPLAY = 'Unbounded, "Fira Sans", system-ui, sans-serif', MONO = '"Fira Code", ui-monospace, Menlo, monospace';
 
   function shareText(stats) {
     return `I've sent Claude ${fmt(stats.prompts)} messages over ${fmt(stats.activeDays)} days. This is when.`;
@@ -38,7 +39,7 @@
     const gap = 3, size = Math.max(2, Math.min((box.w + gap) / weeks, (box.h + gap) / 7) - gap), step = size + gap;
     const x0 = box.x + (box.w - (weeks * step - gap)) / 2;
     for (const c of cells) {
-      ctx.fillStyle = c.v ? color(c.v.n) : '#111c25';
+      ctx.fillStyle = c.v ? color(c.v.n) : '#161a24';
       ctx.fillRect(x0 + c.week * step, box.y + c.row * step, size, size);
     }
   }
@@ -49,13 +50,13 @@
     canvas.width = W * 2; canvas.height = H * 2;
     const ctx = canvas.getContext('2d');
     ctx.scale(2, 2);
-    ctx.fillStyle = '#0b1118';
+    ctx.fillStyle = '#0b0b10';
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = '#d9e3ea';
-    ctx.font = font(46, 700);
+    ctx.fillStyle = '#ecedf3';
+    ctx.font = font(42, 800, DISPLAY);
     ctx.fillText('When I talk to Claude', pad, pad + 40);
-    ctx.fillStyle = '#7f909c';
+    ctx.fillStyle = '#b4b7c6';
     ctx.font = font(22);
     const peak = stats.peakHour == null ? '' : `, busiest around ${ActivityChart.hourLabel(stats.peakHour)}`;
     ctx.fillText(`${fmt(stats.prompts)} prompts over ${fmt(stats.activeDays)} days${peak}. ${rangeText}`, pad, pad + 80);
@@ -63,8 +64,8 @@
     const box = {x: pad, y: pad + 120, w: W - pad * 2, h: H - pad * 2 - 170};
     (view === 'days' ? drawDaysInto : drawHoursInto)(ctx, events, kind, box);
 
-    ctx.fillStyle = '#5fc4b0';
-    ctx.font = font(18, 500);
+    ctx.fillStyle = '#3cf0b9';
+    ctx.font = font(17, 400, MONO);
     ctx.fillText(SITE.replace(/^https:\/\//, '').replace(/\/$/, ''), pad, H - pad + 10);
     return canvas;
   }

@@ -25,7 +25,7 @@
         angle, burst: 0.35 + Math.random() * 0.9,
         delay: CHARGE + (col / cols) * SWEEP + Math.random() * 0.25,
         dur: FLIGHT * (0.7 + Math.random() * 0.6),
-        hue: Math.random() < 0.8 ? '95, 196, 176' : '255, 243, 207',
+        hue: Math.random() < 0.8 ? '68, 188, 227' : '230, 255, 245',
         landed: false,
       };
     });
@@ -81,12 +81,12 @@
       if (t < CHARGE + 0.4) {
         const charge = clamp01(t / CHARGE);
         const pulse = 1 + Math.sin(t * 40) * 0.08 * charge;
-        drawGlow(cx, cy, (20 + charge * 70) * pulse, '95, 196, 176', 0.9 * (1 - clamp01((t - CHARGE) / 0.4)));
-        drawGlow(cx, cy, (6 + charge * 22) * pulse, '255, 243, 207', 1 - clamp01((t - CHARGE) / 0.4));
+        drawGlow(cx, cy, (20 + charge * 70) * pulse, '68, 188, 227', 0.9 * (1 - clamp01((t - CHARGE) / 0.4)));
+        drawGlow(cx, cy, (6 + charge * 22) * pulse, '230, 255, 245', 1 - clamp01((t - CHARGE) / 0.4));
       }
       if (t > CHARGE && t < CHARGE + 0.6) {
         const s = (t - CHARGE) / 0.6;
-        ctx.strokeStyle = `rgba(207, 224, 160, ${0.7 * (1 - s)})`;
+        ctx.strokeStyle = `rgba(60, 240, 185, ${0.7 * (1 - s)})`;
         ctx.lineWidth = 3 * (1 - s) + 0.5;
         ctx.beginPath();
         ctx.ellipse(cx, cy, s * W * 0.7, s * H * 0.9, 0, 0, Math.PI * 2);
@@ -123,13 +123,13 @@
       if (t > CHARGE && sweepCol < cols + 2) {
         const x = Math.min(cols, sweepCol) * cw();
         const g = ctx.createLinearGradient(x - 40, 0, x + 2, 0);
-        g.addColorStop(0, 'rgba(95, 196, 176, 0)');
-        g.addColorStop(1, 'rgba(207, 224, 160, 0.35)');
+        g.addColorStop(0, 'rgba(68, 188, 227, 0)');
+        g.addColorStop(1, 'rgba(60, 240, 185, 0.35)');
         ctx.fillStyle = g;
         ctx.fillRect(x - 40, 0, 42, H);
         ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = 'rgba(255, 243, 207, 0.9)';
-        ctx.font = '500 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = 'rgba(230, 255, 245, 0.9)';
+        ctx.font = '400 12px "Fira Code", ui-monospace, Menlo, monospace';
         ctx.textAlign = x > W - 80 ? 'right' : 'left';
         ctx.fillText(monthOf(Math.min(cols - 1, Math.max(0, Math.floor(sweepCol)))), x + (x > W - 80 ? -8 : 8), 14);
         ctx.globalCompositeOperation = 'lighter';
@@ -137,7 +137,7 @@
 
       for (let i = flashes.length - 1; i >= 0; i--) {
         const f = flashes[i];
-        drawGlow(f.x, f.y, 3 + (1 - f.life) * 7, '255, 243, 207', f.life * 0.6);
+        drawGlow(f.x, f.y, 3 + (1 - f.life) * 7, '230, 255, 245', f.life * 0.6);
         f.life -= dt * 3;
         if (f.life <= 0) flashes.splice(i, 1);
       }
@@ -153,13 +153,13 @@
         const g = pings[i];
         g.v += dt * 2.2;
         const y = g.y + (g.ty - g.y) * ease(clamp01(g.v));
-        ctx.strokeStyle = 'rgba(255, 243, 207, 0.8)';
+        ctx.strokeStyle = 'rgba(230, 255, 245, 0.8)';
         ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(g.tx, Math.max(-10, y - 18)); ctx.lineTo(g.tx, y); ctx.stroke();
         if (g.v >= 1) {
           if (g.v < 1.05) heat.set(g.cell, (heat.get(g.cell) ?? 0) + 0.2);
           const r = (g.v - 1) * 60;
-          ctx.strokeStyle = `rgba(95, 196, 176, ${Math.max(0, 0.7 - (g.v - 1) * 1.2)})`;
+          ctx.strokeStyle = `rgba(68, 188, 227, ${Math.max(0, 0.7 - (g.v - 1) * 1.2)})`;
           ctx.beginPath(); ctx.arc(g.tx, g.ty, r, 0, Math.PI * 2); ctx.stroke();
           if (g.v > 1.6) pings.splice(i, 1);
         }

@@ -29,7 +29,7 @@ void main() {
   float waiting = 1. - step(.001, k);
   vAlpha = (1. - landed) * (.55 + .45 * arc + .35 * waiting * grow);
   gl_PointSize = uDpr * (1.5 + 3.4 * arc + 2.2 * waiting * grow) * (uFocal / gl_Position.w);
-  vColor = mix(vec3(.37, .77, .69), vec3(1., .95, .81), aHue);
+  vColor = mix(vec3(.27, .74, .89), vec3(.9, 1., .96), aHue);
 }`;
 
   const PARTICLE_FS = `#version 300 es

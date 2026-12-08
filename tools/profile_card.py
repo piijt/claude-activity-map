@@ -9,7 +9,7 @@ import sys
 from collections import Counter
 from datetime import date, datetime, timedelta
 
-RAMP = ["#0f2a3d", "#17506a", "#24808f", "#4fb3a6", "#cfe0a0", "#fff3cf"]
+RAMP = ["#14324a", "#185a7d", "#2a8fba", "#44bce3", "#3cf0b9", "#e6fff5"]
 SITE = "piijt.github.io/claude-activity-map"
 W, PAD, LEFT, TOP, CELL_H = 840, 24, 56, 100, 7
 
@@ -88,18 +88,18 @@ def render(times, days, today):
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" viewBox="0 0 {W} {height}" role="img" aria-label="When I talk to Claude: {summary}">
 <style>
-.t {{ font: 700 22px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #d9e3ea; }}
-.s {{ font: 400 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #7f909c; }}
-.m {{ font: 400 10px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #7f909c; }}
-.l {{ font: 500 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #5fc4b0; }}
+.t {{ font: 800 22px Unbounded, "Fira Sans", system-ui, -apple-system, "Segoe UI", sans-serif; fill: #ecedf3; letter-spacing: -0.02em; }}
+.s {{ font: 400 13px "Fira Sans", system-ui, -apple-system, "Segoe UI", sans-serif; fill: #b4b7c6; }}
+.m {{ font: 400 10px "Fira Code", ui-monospace, Menlo, monospace; fill: #7c8095; }}
+.l {{ font: 400 12px "Fira Code", ui-monospace, Menlo, monospace; fill: #3cf0b9; }}
 .c {{ opacity: 0; animation: in .6s ease-out forwards; }}
 .sweep {{ animation: sweep 2.2s ease-in-out forwards; }}
 @keyframes in {{ to {{ opacity: 1; }} }}
 @keyframes sweep {{ from {{ transform: translateX(0); opacity: 1; }} 90% {{ opacity: 1; }} to {{ transform: translateX({grid_w:.0f}px); opacity: 0; }} }}
 @media (prefers-reduced-motion: reduce) {{ .c {{ opacity: 1; animation: none; }} .sweep {{ display: none; }} }}
 </style>
-<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#5fc4b0" stop-opacity="0"/><stop offset="1" stop-color="#fff3cf" stop-opacity=".55"/></linearGradient></defs>
-<rect width="{W}" height="{height}" rx="14" fill="#0b1118"/>
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#44bce3" stop-opacity="0"/><stop offset="1" stop-color="#e6fff5" stop-opacity=".55"/></linearGradient></defs>
+<rect width="{W}" height="{height}" rx="22" fill="#0b0b10" stroke="#ffffff" stroke-opacity=".09"/>
 <text x="{PAD}" y="46" class="t">When I talk to Claude</text>
 <text x="{PAD}" y="70" class="s">{summary}</text>
 <text x="{W - PAD}" y="46" class="l" text-anchor="end">{SITE}</text>

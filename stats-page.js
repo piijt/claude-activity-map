@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const fmt = d3.format(',');
 const pct = d3.format('.0%');
-const PROMPT_COLOR = '#5fc4b0', COMMIT_COLOR = '#cfe0a0';
+const PROMPT_COLOR = '#44bce3', COMMIT_COLOR = '#f2c94c';
 
 function tile(id, value, note) {
   const el = $(id);

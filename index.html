@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b10">
 <title>Claude Activity Map</title>
 <meta name="description" content="See every message you have sent Claude, hour by hour. Your files never leave your browser.">
 <meta property="og:title" content="When do you talk to Claude?">
@@ -12,6 +13,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Fira+Sans:wght@400;500;700&family=Fira+Code:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
@@ -27,12 +31,13 @@
 <main>
   <nav class="top">
     <span class="brand">Claude Activity Map</span>
-    <span class="nav-right"><a class="stats-link" href="stats.html">Stats</a>
+    <span class="nav-right"><a class="stats-link cta" href="stats.html">Stats</a>
     <a class="gh" href="https://github.com/piijt/claude-activity-map" aria-label="Source on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg></a></span>
   </nav>
 
   <header class="hero">
-    <h1>When do you talk to&nbsp;Claude?</h1>
+    <p class="eyebrow">Claude Code · claude.ai · git</p>
+    <h1>When do you talk to&nbsp;<span class="grad">Claude?</span></h1>
     <p class="lede">Drop in your Claude history and see every message you've sent, hour by hour, for as far back as it goes. The file is read right here in your browser and never uploaded.</p>
   </header>
 
@@ -87,6 +92,7 @@
   </section>
 
   <section class="how">
+    <p class="eyebrow">Bring your own data</p>
     <h2>Where to find your files</h2>
     <div class="how-grid">
       <article>
@@ -113,6 +119,7 @@
     <p>No accounts, no tracking, no server. It's a static page, so you can read every line of what it does.</p>
   </footer>
 </main>
+<div class="grain" aria-hidden="true"></div>
 <script src="app.js"></script>
 </body>
 </html>

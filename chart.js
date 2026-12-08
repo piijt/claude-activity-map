@@ -2,7 +2,7 @@
   const parse = (t) => new Date(t + ':00Z');
   const dayKey = d3.utcFormat('%Y-%m-%d');
   const fmt = d3.format(',');
-  const ramp = d3.interpolateRgbBasis(['#0f2a3d', '#17506a', '#24808f', '#4fb3a6', '#cfe0a0', '#fff3cf']);
+  const ramp = d3.interpolateRgbBasis(['#14324a', '#185a7d', '#2a8fba', '#44bce3', '#3cf0b9', '#e6fff5']);
   const hourLabel = (h) => `${String(h).padStart(2, '0')}:00`;
   const counts = (v) => ({n: v.length, p: v.filter((e) => e.kind === 'prompt').length, c: v.filter((e) => e.kind === 'commit').length});
   const mondayIndex = (d) => (d.getUTCDay() + 6) % 7;
